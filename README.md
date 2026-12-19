@@ -4,154 +4,139 @@
 
 # ChatStash · 拾语
 
-A cross-platform AI conversation saving and knowledge management tool for heavy AI users. Save Q&A from conversation pages such as ChatGPT and DeepSeek to the cloud with one click, then organize, search, and export them in a unified way on the Web.
+A Chrome extension and web dashboard for saving AI conversations. It captures answers from pages such as ChatGPT and DeepSeek, stores them in Supabase, and lets you organize, search, and export them later.
 
-## Features
+This repository is kept as an archived learning project rather than an actively developed product.
 
-- **One-click saving**: The Chrome extension (MV3) injects a save button next to AI replies, automatically extracting and converting them to standard Markdown.
-- **Multi-platform adaptation**: DeepSeek and ChatGPT are already supported; the Adapter architecture decouples the logic and makes it extremely easy to extend to new platforms.
-- **Unified knowledge base**: The Web Dashboard supports unlimited-hierarchy folders, tag categorization, full-text search, and Markdown export.
-- **Secure and private**: Built on Supabase RLS row-level isolation; the frontend only uses public keys, collects on demand, and saves idempotently in a single transaction.
+## What it does
 
-## Architecture
+- Adds a save button next to supported AI replies and converts the conversation to Markdown.
+- Supports ChatGPT and DeepSeek through a platform adapter layer.
+- Provides a web dashboard with folders, tags, full-text search, and Markdown export.
+- Uses Supabase Auth, RPC, and row-level security; the frontend never needs a service key.
 
-[![ChatStash architecture overview](docs/screenshots/chatstash-architecture.png)](docs/chatstash-architecture.html)
-
-> Click the image to view the [interactive architecture diagram](docs/chatstash-architecture.html).
+[![Architecture overview](docs/screenshots/chatstash-architecture.png)](docs/chatstash-architecture.html)
 
 ```text
-AI 对话页 ──(Content Script)──> Background SW ──> Supabase (Auth / RPC / RLS)
-                                                        │
-Next.js Dashboard ──────────────────────────────────────┘
+AI chat page ── content script ──> extension background ──> Supabase
+                                                           │
+Next.js dashboard ─────────────────────────────────────────┘
 ```
 
-## Directory Structure
+## Repository layout
 
 ```text
 apps/
-  extension/     # Chrome 扩展（Plasmo · MV3 · React · TS）
-  web/           # Web Dashboard（Next.js App Router · Tailwind）
+  extension/     Chrome extension (Plasmo, MV3, React, TypeScript)
+  web/           Web dashboard (Next.js, Tailwind)
 packages/
-  adapters/      # 平台 DOM 解析与 Markdown 转换
-  shared/        # 数据契约、协议与类型定义
-supabase/        # Migrations、Seed 与 RPC 函数
-docs/            # 项目文档与发布规范
+  adapters/      Platform DOM parsers and Markdown conversion
+  shared/        Shared contracts, protocols, and types
+supabase/        Migrations, seed data, RPC functions
 ```
 
-## Quick Start
+## Run locally
 
-**Prerequisites**: Node.js >= 20.19, pnpm, Supabase CLI, Docker.
+Requires Node.js 20.19 or newer, pnpm, Supabase CLI, and Docker.
 
 ```bash
-# 1. 安装依赖并启动本地数据库（自动应用 migrations + seed）
 pnpm install
 pnpm db:reset
 
-# 2. 配置环境变量
 cp apps/web/.env.example apps/web/.env.local
 cp apps/extension/.env.example apps/extension/.env.local
 
-# 3. 启动开发服务（并行启动 extension 与 web）
 pnpm dev
 ```
 
-> **Loading the extension**: Open `chrome://extensions/` in Chrome, enable Developer mode, click "Load unpacked", and select the `apps/extension/build/chrome-mv3-dev` directory.
+To try the extension, open `chrome://extensions/`, enable developer mode, choose **Load unpacked**, and select `apps/extension/build/chrome-mv3-dev`.
 
-## Common Commands
+## Common commands
 
-| Command | Description |
-| --- | --- |
-| `pnpm dev` | Start the Web and Extension dev services in parallel |
-| `pnpm build` | Full production build |
-| `pnpm test` / `lint` / `typecheck` | Run tests / linting / type checking |
-| `pnpm db:reset` / `db:types` | Reset the local database / generate TypeScript types |
+```bash
+pnpm dev         # start web and extension together
+pnpm build       # production build
+pnpm test        # unit tests
+pnpm lint        # lint
+pnpm typecheck   # TypeScript checks
+pnpm db:reset    # reset local Supabase data
+pnpm db:types    # regenerate database types
+```
 
-## Documentation
-
-- [MVP spec and task baseline](openspec/changes/establish-chatstash-mvp/)
-- [Acceptance testing guide](docs/manual-acceptance-guide.md)
-- [Release checklist](docs/release-checklist.md)
-- [Product vision and architecture spec](docs/ai-development-spec.md)
+More detail is in `docs/` and `openspec/`.
 
 ## License
 
 [MIT](LICENSE)
 
 ---
+
 <a id="chinese"></a>
 [English](#top) | **中文**
 
 # ChatStash · 拾语
 
-面向 AI 重度用户的跨平台 AI 对话收藏与知识管理工具。在 ChatGPT、DeepSeek 等对话页一键保存问答至云端，并在 Web 端统一整理、搜索与导出。
+一个保存 AI 对话的 Chrome 扩展和 Web 管理端。它可以把 ChatGPT、DeepSeek 等页面里的回答保存到 Supabase，之后统一整理、搜索和导出。
 
-## 特性
+这个仓库目前作为归档的学习项目保留，不是持续开发中的产品。
 
-- **一键收藏**：Chrome 扩展（MV3）在 AI 回复旁注入保存按钮，自动提取并转为标准 Markdown。
-- **多平台适配**：已支持 DeepSeek、ChatGPT，采用 Adapter 架构解耦，极易扩展新平台。
-- **统一知识库**：Web Dashboard 支持无限层级文件夹、标签分类、全文搜索与 Markdown 导出。
-- **安全私密**：基于 Supabase RLS 行级隔离，前端仅使用公开密钥，按需采集、单事务幂等保存。
+## 能做什么
 
-## 架构
+- 在支持的 AI 回复旁加入保存按钮，并把对话转换成 Markdown。
+- 通过平台适配层支持 ChatGPT 和 DeepSeek。
+- Web 管理端提供文件夹、标签、全文搜索和 Markdown 导出。
+- 使用 Supabase Auth、RPC 和行级安全；前端不需要服务端密钥。
 
-[![ChatStash 架构总览](docs/screenshots/chatstash-architecture.png)](docs/chatstash-architecture.html)
-
-> 点击图片可查看[交互式架构图](docs/chatstash-architecture.html)。
+[![架构总览](docs/screenshots/chatstash-architecture.png)](docs/chatstash-architecture.html)
 
 ```text
-AI 对话页 ──(Content Script)──> Background SW ──> Supabase (Auth / RPC / RLS)
-                                                        │
-Next.js Dashboard ──────────────────────────────────────┘
+AI 对话页 ── content script ──> 扩展后台 ──> Supabase
+                                           │
+Next.js 管理端 ────────────────────────────┘
 ```
 
 ## 目录结构
 
 ```text
 apps/
-  extension/     # Chrome 扩展（Plasmo · MV3 · React · TS）
-  web/           # Web Dashboard（Next.js App Router · Tailwind）
+  extension/     Chrome 扩展（Plasmo、MV3、React、TypeScript）
+  web/           Web 管理端（Next.js、Tailwind）
 packages/
-  adapters/      # 平台 DOM 解析与 Markdown 转换
-  shared/        # 数据契约、协议与类型定义
-supabase/        # Migrations、Seed 与 RPC 函数
-docs/            # 项目文档与发布规范
+  adapters/      各平台 DOM 解析与 Markdown 转换
+  shared/        共享数据契约、协议和类型
+supabase/        数据库 migration、seed 和 RPC 函数
 ```
 
-## 快速开始
+## 本地运行
 
-**环境要求**：Node.js >= 20.19、pnpm、Supabase CLI、Docker。
+需要 Node.js 20.19 或更高版本、pnpm、Supabase CLI 和 Docker。
 
 ```bash
-# 1. 安装依赖并启动本地数据库（自动应用 migrations + seed）
 pnpm install
 pnpm db:reset
 
-# 2. 配置环境变量
 cp apps/web/.env.example apps/web/.env.local
 cp apps/extension/.env.example apps/extension/.env.local
 
-# 3. 启动开发服务（并行启动 extension 与 web）
 pnpm dev
 ```
 
-> **加载扩展**：在 Chrome 打开 `chrome://extensions/`，开启开发者模式，点击「加载已解压的扩展程序」，选择 `apps/extension/build/chrome-mv3-dev` 目录。
+调试扩展时，打开 `chrome://extensions/`，启用开发者模式，选择“加载已解压的扩展程序”，目录选 `apps/extension/build/chrome-mv3-dev`。
 
 ## 常用命令
 
-| 命令 | 说明 |
-| --- | --- |
-| `pnpm dev` | 并行启动 Web 与 Extension 开发服务 |
-| `pnpm build` | 全量打包构建 |
-| `pnpm test` / `lint` / `typecheck` | 运行测试 / 代码检查 / 类型检查 |
-| `pnpm db:reset` / `db:types` | 重置本地数据库 / 生成 TypeScript 类型 |
+```bash
+pnpm dev         # 同时启动 Web 和扩展
+pnpm build       # 生产构建
+pnpm test        # 单元测试
+pnpm lint        # 代码检查
+pnpm typecheck   # TypeScript 类型检查
+pnpm db:reset    # 重置本地 Supabase 数据
+pnpm db:types    # 重新生成数据库类型
+```
 
-## 文档
+更多说明在 `docs/` 和 `openspec/`。
 
-- [MVP 规格与任务基线](openspec/changes/establish-chatstash-mvp/)
-- [验收测试指南](docs/manual-acceptance-guide.md)
-- [发布核对清单](docs/release-checklist.md)
-- [产品愿景与架构规范](docs/ai-development-spec.md)
-
-## 开源协议
+## 许可证
 
 [MIT](LICENSE)
